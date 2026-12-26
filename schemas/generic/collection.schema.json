@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Collection file (SensePipe 0.0.1, domain generic)",
+  "description": "A collection file: one collection, its attributes, optional params, and the files of its platforms. Written by `sensepipe schema collection --domain generic`.",
+  "type": "object",
+  "required": [
+    "id",
+    "platform_files"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "params": {
+      "$ref": "#/$defs/params"
+    },
+    "platform_files": {
+      "description": "The platform files, relative to this file.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "dir": false,
+    "key": false,
+    "elements": false
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/attribute"
+  },
+  "$defs": {
+    "id": {
+      "description": "Identifier: non-empty text without / or \\, unique among siblings. Quote numbers (\"3026\", \"017\") so that leading zeros survive.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\]+$"
+    },
+    "params": {
+      "description": "Settings for steps, keyed by processor id; they apply to this entity and the entities below it.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "attribute": {
+      "description": "A free attribute, kept flat: a value, a list of values, or one level of key-value pairs.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

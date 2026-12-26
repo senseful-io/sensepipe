@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/profile.schema.json
+# A metadata profile: the CF standard names of the moorings' variables, which set_attrs
+# sets when a step names this file with `file:`. A variable that an instrument lacks is
+# skipped. The names are the domain's knowledge, not sensepipe's.
+
+variables:
+  temperature:    { standard_name: sea_water_temperature, units_metadata: "temperature: on_scale" }
+  conductivity:   { standard_name: sea_water_electrical_conductivity }
+  salinity:       { standard_name: sea_water_practical_salinity }
+  pressure:       { standard_name: sea_water_pressure }
+  east_velocity:  { standard_name: eastward_sea_water_velocity, coverage_content_type: physicalMeasurement }
+  north_velocity: { standard_name: northward_sea_water_velocity, coverage_content_type: physicalMeasurement }

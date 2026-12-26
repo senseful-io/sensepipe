@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata profile (SensePipe 0.0.1)",
+  "description": "Attributes that set_attrs sets when a step names the file with file: the step's own values override the file's. Written by `sensepipe schema profile`.",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "properties": {
+    "global_attrs": {
+      "description": "Global attributes, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "variables": {
+      "description": "Attributes per variable; a variable the dataset lacks is skipped.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "description": "What netCDF stores as an attribute: text, a number, a list of numbers.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          }
+        }
+      ]
+    }
+  }
+}

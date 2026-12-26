@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/stations/cruise.schema.json
+# Collection file of the stations domain (a cruise): sample < station < cruise. Same
+# structure as moorings/array.yaml: the cruise lists its station files; each station file
+# lists its samples. The cruise, its stations and their data are synthetic: made up for the
+# examples, not a measurement (data/, written by tools/make_example_data.py).
+id: NS-2026
+description: "Synthetic hydrographic stations in the North Sea, made up for the examples"
+station_files:
+  - S01/station.yaml
+  - S02/station.yaml

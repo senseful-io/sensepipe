@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# check_moorings, one mooring: `sensepipe run moorings/M2/mooring.yaml moorings/pipeline.yaml`.
+# The files the run writes, relative to the output folder, and what each holds: level and
+# stage, sizes, variables by role, values known by construction (tools/make_example_data.py),
+# attributes. Every file also carries the run's provenance attributes. The stage "Aggregate
+# array" is skipped.
+domain: moorings
+files:
+  M2/netcdf/instrument/seabird-SBE37-002.nc:
+    level: L2
+    stage: "Convert instrument data"
+    sizes: {time: 288}
+    coordinates: [time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [salinity_qc, salinity_qc_gross_range, temperature_qc, temperature_qc_gross_range]
+    links: {temperature: temperature_qc temperature_qc_gross_range, salinity: salinity_qc salinity_qc_gross_range}
+    values:
+      # 7.5 degC: suspect under M2's own interval [-0.5, 7.0], inside the pipeline's fail interval
+      - [temperature, {time: "2025-08-01T09:00:00"}, 7.5]
+      - [temperature_qc_gross_range, {time: "2025-08-01T09:00:00"}, 3]
+    counts:
+      - [temperature_qc, {}, {1: 287, 3: 1}]
+      - [salinity_qc, {}, {1: 288}]
+    attributes:
+      time_coverage_start: "2025-08-01T00:00:00Z"
+      time_coverage_end: "2025-08-01T23:55:00Z"
+  M2/netcdf/instrument/adcp-ADCP-301.nc:
+    level: L2
+    stage: "Convert instrument data"
+    sizes: {time: 72}
+    coordinates: [time]
+    measurements: [east_velocity, north_velocity, pressure, temperature]
+    flags: []
+    values:
+      - [east_velocity, {time: "2025-08-01T00:30:00"}, 0.055]
+    variable_attributes:
+      east_velocity: {standard_name: eastward_sea_water_velocity, units: m s-1}
+  M2/netcdf/M2_aggregate.nc:
+    level: L3
+    stage: "Aggregate instrument data"
+    sizes: {instrument: 2, time: 48}
+    coordinates: [depth, instrument, time]
+    measurements: [conductivity, east_velocity, north_velocity, pressure, salinity, temperature]
+    flags: [salinity_qc, temperature_qc]
+    links: {temperature: temperature_qc, salinity: salinity_qc}
+    values:
+      - [instrument, {}, [SBE37-002, ADCP-301]]
+      - [depth, {}, [150, 300]]
+      - [temperature, {instrument: SBE37-002, time: "2025-08-01T00:00:00"}, 2.8003]
+      # the suspect sample is left out, never bridged: no value, flag 9
+      - [temperature, {instrument: SBE37-002, time: "2025-08-01T09:00:00"}, null]
+      - [temperature_qc, {instrument: SBE37-002, time: "2025-08-01T09:00:00"}, 9]
+      # the ADCP's own grid starts at 00:30; its temperature is not checked: flag 2
+      - [temperature, {instrument: ADCP-301, time: "2025-08-01T00:00:00"}, null]
+      - [temperature_qc, {instrument: ADCP-301, time: "2025-08-01T00:00:00"}, 9]
+      - [temperature, {instrument: ADCP-301, time: "2025-08-01T00:30:00"}, 2.5062]
+      - [temperature_qc, {instrument: ADCP-301, time: "2025-08-01T00:30:00"}, 2]
+      - [east_velocity, {instrument: SBE37-002, time: "2025-08-01T00:30:00"}, null]
+    attributes:
+      time_coverage_start: "2025-08-01T00:00:00Z"
+      time_coverage_end: "2025-08-01T23:30:00Z"
+      time_coverage_resolution: P0DT0H30M0S
+      # from the depth coordinate that aggregate_ds labels the rows with
+      geospatial_vertical_min: 150.0
+      geospatial_vertical_max: 300.0
+      geospatial_vertical_units: m
+      geospatial_vertical_positive: down
+      sensepipe_members: "SBE37-002, ADCP-301"
+      title: "Mooring M2: instruments on a common time grid (synthetic)"

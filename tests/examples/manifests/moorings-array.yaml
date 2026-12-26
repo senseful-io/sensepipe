@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# check_moorings, the array: `sensepipe run moorings/array.yaml moorings/pipeline.yaml`. M2's
+# files are those of moorings-m2.yaml; M1 is gridded at the pipeline's 10 minutes, M2 at its
+# own 30 minutes, and the array file holds the four instruments end to end.
+domain: moorings
+include: moorings-m2.yaml
+files:
+  M1/netcdf/instrument/seabird-SBE37-001.nc:
+    level: L2
+    stage: "Convert instrument data"
+    sizes: {time: 288}
+    coordinates: [time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [salinity_qc, salinity_qc_gross_range, temperature_qc, temperature_qc_gross_range]
+    links: {temperature: temperature_qc temperature_qc_gross_range, salinity: salinity_qc salinity_qc_gross_range}
+    values:
+      - [temperature, {time: "2025-08-01T06:02:30"}, 30.0]
+      - [temperature_qc, {time: "2025-08-01T06:02:30"}, 4]
+      - [salinity, {time: "2025-08-01T12:02:30"}, 30.5]
+      - [salinity_qc, {time: "2025-08-01T12:02:30"}, 3]
+    counts:
+      - [temperature_qc, {}, {1: 287, 4: 1}]
+      - [salinity_qc, {}, {1: 287, 3: 1}]
+    attributes:
+      time_coverage_start: "2025-08-01T00:02:30Z"
+      time_coverage_end: "2025-08-01T23:57:30Z"
+  M1/netcdf/instrument/rbr-RBR-201.nc:
+    level: L2
+    stage: "Convert instrument data"
+    sizes: {time: 720}
+    coordinates: [time]
+    measurements: [temperature]
+    flags: []
+  M1/netcdf/M1_aggregate.nc:
+    level: L3
+    stage: "Aggregate instrument data"
+    sizes: {instrument: 2, time: 143}
+    coordinates: [depth, instrument, time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [salinity_qc, temperature_qc]
+    values:
+      - [instrument, {}, [SBE37-001, RBR-201]]
+      # halfway between the samples at 00:07:30 (3.0272) and 00:12:30 (3.0377)
+      - [temperature, {instrument: SBE37-001, time: "2025-08-01T00:10:00"}, 3.03245]
+      # halfway between 00:09 (2.7401) and 00:11 (2.7432); not checked: flag 2
+      - [temperature, {instrument: RBR-201, time: "2025-08-01T00:10:00"}, 2.74165]
+      - [temperature_qc, {instrument: RBR-201, time: "2025-08-01T00:10:00"}, 2]
+      # next to the rejected sample at 06:02:30: no value, flag 9; the next point is fine
+      - [temperature, {instrument: SBE37-001, time: "2025-08-01T06:00:00"}, null]
+      - [temperature_qc, {instrument: SBE37-001, time: "2025-08-01T06:00:00"}, 9]
+      - [temperature_qc, {instrument: SBE37-001, time: "2025-08-01T06:10:00"}, 1]
+      - [salinity, {instrument: RBR-201, time: "2025-08-01T00:10:00"}, null]
+      - [salinity_qc, {instrument: RBR-201, time: "2025-08-01T00:10:00"}, 9]
+    attributes:
+      time_coverage_start: "2025-08-01T00:10:00Z"
+      time_coverage_end: "2025-08-01T23:50:00Z"
+      time_coverage_resolution: P0DT0H10M0S
+      sensepipe_members: "SBE37-001, RBR-201"
+  FS-2025_aggregate.nc:
+    level: L4
+    stage: "Aggregate array"
+    sizes: {instrument: 4, time: 144}
+    coordinates: [depth, instrument, mooring, time]
+    measurements: [conductivity, east_velocity, north_velocity, pressure, salinity, temperature]
+    flags: [salinity_qc, temperature_qc]
+    values:
+      - [instrument, {}, [SBE37-001, RBR-201, SBE37-002, ADCP-301]]
+      - [mooring, {}, [M1, M1, M2, M2]]
+      - [depth, {}, [100, 200, 150, 300]]
+      - [temperature, {instrument: SBE37-001, time: "2025-08-01T00:10:00"}, 3.03245]
+      - [temperature, {instrument: SBE37-002, time: "2025-08-01T00:00:00"}, 2.8003]
+      # M2's rows are missing between its 30-minute points; M1's before its first point
+      - [temperature, {instrument: SBE37-002, time: "2025-08-01T00:10:00"}, null]
+      - [temperature_qc, {instrument: SBE37-002, time: "2025-08-01T00:10:00"}, 9]
+      - [temperature_qc, {instrument: SBE37-001, time: "2025-08-01T00:00:00"}, 9]
+    attributes:
+      time_coverage_start: "2025-08-01T00:00:00Z"
+      time_coverage_end: "2025-08-01T23:50:00Z"
+      geospatial_vertical_min: 100.0
+      geospatial_vertical_max: 300.0
+      geospatial_vertical_units: m
+      geospatial_vertical_positive: down
+      sensepipe_members: "M1, M2"
+      title: "Array FS-2025: all instruments of its moorings (synthetic)"

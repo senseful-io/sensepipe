@@ -1,0 +1,49 @@
+domain stations (sample < station < cruise) · target cruise NS-2026 · 2 stations · 3 samples
+output folder <out> (--out) · replaces only its own files · deletes nothing
+1 '01 -- Casts to CF-netCDF'  for-each sample · having {type: ctd_cast} · input dataset
+  NS-2026/S01/S01-1
+      read_raw(path=<examples>/stations/data/S01-1.csv, format=csv) ← <examples>/stations/data/S01-1.csv
+      qc_gross_range(variables={pressure: {suspect: [-0.8, 120.0], fail: [-2.4, 160.0]},…)
+      qc_spike(variables={temperature: {suspect: 0.4, fail: 1.5}})
+      set_attrs(global_attrs={title: Cast S01-1 at station S01 (synthetic), summary: S…, variables={temperature: {standard_name: sea_water_temperature, unit…)
+      export_nc(path=<out>/S01/S01-1.nc, level=L2) → <out>/S01/S01-1.nc
+  NS-2026/S01/S01-2
+      read_raw(path=<examples>/stations/data/S01-2.csv, format=csv) ← <examples>/stations/data/S01-2.csv
+      qc_gross_range(variables={pressure: {suspect: [-0.8, 120.0], fail: [-2.4, 160.0]},…)
+      qc_spike(variables={temperature: {suspect: 0.4, fail: 1.5}})
+      set_attrs(global_attrs={title: Cast S01-2 at station S01 (synthetic), summary: S…, variables={temperature: {standard_name: sea_water_temperature, unit…)
+      export_nc(path=<out>/S01/S01-2.nc, level=L2) → <out>/S01/S01-2.nc
+  NS-2026/S02/S02-1
+      read_raw(path=<examples>/stations/data/S02-1.csv, format=csv) ← <examples>/stations/data/S02-1.csv
+      qc_gross_range(variables={pressure: {suspect: [-0.8, 120.0], fail: [-2.4, 160.0]},…)
+      qc_spike(variables={temperature: {suspect: 0.4, fail: 1.5}})
+      set_attrs(global_attrs={title: Cast S02-1 at station S02 (synthetic), summary: S…, variables={temperature: {standard_name: sea_water_temperature, unit…)
+      export_nc(path=<out>/S02/S02-1.nc, level=L2) → <out>/S02/S02-1.nc
+2 '02 -- Station series'  for-each station · input list
+  NS-2026/S01
+      [S01-1] read_nc(path=<out>/S01/S01-1.nc) ← <out>/S01/S01-1.nc
+      [S01-2] read_nc(path=<out>/S01/S01-2.nc) ← <out>/S01/S01-2.nc
+      [S01-1] bin_average(size=1.0, exclude_flags=[3, 4], coord=pressure)
+      [S01-2] bin_average(size=1.0, exclude_flags=[3, 4], coord=pressure)
+      aggregate_ds(dim=sample) once on the list
+      set_attrs(global_attrs={title: Station S01: casts binned to 1 dbar (synthetic), …)
+      export_nc(path=<out>/S01/S01_series.nc, level=L3) → <out>/S01/S01_series.nc
+  NS-2026/S02
+      [S02-1] read_nc(path=<out>/S02/S02-1.nc) ← <out>/S02/S02-1.nc
+      [S02-1] bin_average(size=1.0, exclude_flags=[3, 4], coord=pressure)
+      aggregate_ds(dim=sample) once on the list
+      set_attrs(global_attrs={title: Station S02: casts binned to 1 dbar (synthetic), …)
+      export_nc(path=<out>/S02/S02_series.nc, level=L3) → <out>/S02/S02_series.nc
+3 '03 -- Cruise'  for-each cruise · input list
+  NS-2026
+      aggregate_ds(dim=sample, labels=[latitude, longitude]) once on the list
+      set_attrs(global_attrs={title: Cruise NS-2026: all station profiles (synthetic),…)
+      export_nc(path=<out>/NS-2026_stations.nc, level=L4) → <out>/NS-2026_stations.nc
+writes (step · entity · template → path or known prefix · values from · grant):
+  export_nc (pipeline[0].apply[4]) · NS-2026/S01/S01-1 · {output_dir}/{station.id}/{sample.id}.nc → <out>/S01/S01-1.nc · from step · --out
+  export_nc (pipeline[0].apply[4]) · NS-2026/S01/S01-2 · {output_dir}/{station.id}/{sample.id}.nc → <out>/S01/S01-2.nc · from step · --out
+  export_nc (pipeline[0].apply[4]) · NS-2026/S02/S02-1 · {output_dir}/{station.id}/{sample.id}.nc → <out>/S02/S02-1.nc · from step · --out
+  export_nc (pipeline[1].apply[4]) · NS-2026/S01 · {output_dir}/{station.id}/{station.id}_series.nc → <out>/S01/S01_series.nc · from step · --out
+  export_nc (pipeline[1].apply[4]) · NS-2026/S02 · {output_dir}/{station.id}/{station.id}_series.nc → <out>/S02/S02_series.nc · from step · --out
+  export_nc (pipeline[2].apply[2]) · NS-2026 · {output_dir}/{cruise.id}_stations.nc → <out>/NS-2026_stations.nc · from step · --out
+6 files to write · 3 read back · 0 deferred · 0 errors · 0 warnings

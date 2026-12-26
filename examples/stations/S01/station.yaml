@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../../schemas/stations/station.schema.json
+# Platform file of the stations domain (a station). Here the samples are casts; bottle
+# samples would be further samples of the station. Raw paths are relative to this file; the
+# casts are synthetic CSV files (../data/), one scan per second, as a downcast.
+id: S01
+latitude: 54.10
+longitude: 7.80
+samples:
+  - id: S01-1                       # first cast at station S01
+    type: ctd_cast
+    raw: ../data/S01-1.csv
+    raw_format: csv
+  - id: S01-2                       # repeat cast: the station series
+    type: ctd_cast
+    raw: ../data/S01-2.csv
+    raw_format: csv

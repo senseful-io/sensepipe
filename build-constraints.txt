@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Nox and the release workflow use the same setuptools version. Source builds
+# use the range in pyproject.toml.
+setuptools==84.2.1

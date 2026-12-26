@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Platform file (SensePipe 0.0.1, domain generic)",
+  "description": "A platform file: one platform, its attributes, optional params, and its elements listed inline. Written by `sensepipe schema platform --domain generic`.",
+  "type": "object",
+  "required": [
+    "id",
+    "elements"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "params": {
+      "$ref": "#/$defs/params"
+    },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "dir": false,
+    "key": false,
+    "platform_files": false
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/attribute"
+  },
+  "$defs": {
+    "element": {
+      "description": "One element: its id, free attributes, optional params.",
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "dir": false,
+        "key": false
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "id": {
+      "description": "Identifier: non-empty text without / or \\, unique among siblings. Quote numbers (\"3026\", \"017\") so that leading zeros survive.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\]+$"
+    },
+    "params": {
+      "description": "Settings for steps, keyed by processor id; they apply to this entity and the entities below it.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "attribute": {
+      "description": "A free attribute, kept flat: a value, a list of values, or one level of key-value pairs.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

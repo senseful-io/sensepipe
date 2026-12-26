@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/pipeline.schema.json
+# A short station pipeline: the file structure of the mooring example, other scope names.
+#
+#   sensepipe run cruise.yaml pipeline.yaml --out ./output
+#   sensepipe run cruise.yaml pipeline.yaml --out ./output --stages 2-3   # continues the last run
+domain: ../domains/stations.yaml
+
+defaults:
+  output_dir: "./output"
+
+pipeline:
+
+  - stage: "01 -- Casts to CF-netCDF"
+    for-each: sample
+    having: { type: ctd_cast }
+    apply:
+      - id: read_raw
+      - id: qc_gross_range                # thresholds made up for the synthetic casts (shallow sea)
+        params:
+          variables:
+            pressure:    { suspect: [-0.8, 120.0], fail: [-2.4, 160.0] }
+            temperature: { suspect: [2.5, 19.0], fail: [0.5, 24.5] }
+      - id: qc_spike
+        params:
+          variables:
+            temperature: { suspect: 0.4, fail: 1.5 }
+      - id: set_attrs
+        params:
+          global_attrs:
+            title: "Cast {sample.id} at station {station.id} (synthetic)"
+            summary: >-
+              Synthetic downcast {sample.id} at station {station.id}: native scans, one per
+              second, with QARTOD gross range flags for pressure and temperature and spike
+              flags for temperature; the column flag marks scans of slow descent. Synthetic
+              data generated for the SensePipe examples; not a measurement.
+          variables:                      # CF standard names: the domain's knowledge, not sensepipe's
+            temperature:  { standard_name: sea_water_temperature, units_metadata: "temperature: on_scale" }
+            conductivity: { standard_name: sea_water_electrical_conductivity }
+            salinity:     { standard_name: sea_water_practical_salinity }
+            pressure:     { standard_name: sea_water_pressure }
+            flag:                         # not a QARTOD flag: the logging software's own marks
+              long_name: "Slow descent marked by the logging software"
+              flag_values: [0.0, 1.0]     # in the type of the column, as CF asks
+              flag_meanings: "not_marked slow_descent"
+              coverage_content_type: qualityInformation
+      - id: export_nc
+        params:
+          path: "{output_dir}/{station.id}/{sample.id}.nc"
+          level: L2
+
+  - stage: "02 -- Station series"
+    for-each: station
+    input: list                           # the station's casts, one slot per cast
+    apply:
+      - id: read_nc                       # per cast: its L2 file (in a restart: the source run's)
+        params: { path: "{output_dir}/{station.id}/{sample.id}.nc" }
+      - id: bin_average                   # per cast: 1-dbar bins; flags 3 and 4 left out
+        params: { coord: pressure, size: 1.0, exclude_flags: [3, 4] }
+      - id: aggregate_ds                  # casts side by side → the station series
+        params: { dim: sample }
+      - id: set_attrs
+        params:
+          global_attrs:
+            title: "Station {station.id}: casts binned to 1 dbar (synthetic)"
+            keywords: "synthetic, station, profile, sea water temperature, sea water salinity"
+            featureType: profile          # binned on pressure: each cast is now a profile
+            cdm_data_type: Profile
+            summary: >-
+              Synthetic CTD profiles for station {station.id}. Each 1 dbar pressure bin holds
+              bounds and a mean and count for each variable. Pressure flags 3 and 4 exclude
+              the whole scan; temperature flags 3 and 4 exclude only the temperature reading.
+              Profile time is the mean of the times of the scans with accepted pressure.
+      - id: export_nc
+        params:
+          path: "{output_dir}/{station.id}/{station.id}_series.nc"
+          level: L3
+
+  - stage: "03 -- Cruise"
+    for-each: cruise
+    input: list                           # the station series, one slot per station
+    apply:
+      - id: aggregate_ds                  # profiles end to end, each with its station and position
+        params: { dim: sample, labels: [latitude, longitude] }
+      - id: set_attrs
+        params:
+          global_attrs:
+            title: "Cruise {cruise.id}: all station profiles (synthetic)"
+            keywords: "synthetic, cruise, profile, sea water temperature, sea water salinity"
+            summary: >-
+              Cruise {cruise.id}: the binned profiles of all its stations end to end along
+              sample, each with its station, latitude and longitude. Synthetic data
+              generated for the SensePipe examples; not a measurement.
+      - id: export_nc
+        params:
+          path: "{output_dir}/{cruise.id}_stations.nc"
+          level: L4

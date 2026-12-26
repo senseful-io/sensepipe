@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# A plugin package outside sensepipe (a lab's, a project's), registration only: one entry
+# point in the group `sensepipe.plugins` names the module; importing it registers its
+# processors. Nothing is imported before sensepipe needs its plugins.
+#
+#   pip install ./examples/plugins/mylab
+#
+# A pipeline file that needs this package says so (sensepipe checks that it is installed):
+#   plugins: [mylab_steps]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mylab-steps"
+version = "0.1.0"
+description = "An example plugin for sensepipe: a constant offset"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["sensepipe>=0.0.1"]
+
+[project.entry-points."sensepipe.plugins"]
+mylab = "mylab_steps"
+
+[tool.setuptools]
+packages = ["mylab_steps"]

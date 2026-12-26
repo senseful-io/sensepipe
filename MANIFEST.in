@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# What the source distribution holds besides the package, the licence files
+# and the README: enough to run the tests and checks from it alone, the
+# examples, and the files the README links to, such as docs/limitations.md.
+# The wheel holds the package alone.
+include CITATION.cff SECURITY.md CONTRIBUTING.md noxfile.py build-constraints.txt
+graft docs
+graft examples
+graft schemas
+graft tests
+graft tools
+global-exclude __pycache__ *.py[cod]

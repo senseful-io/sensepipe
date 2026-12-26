@@ -1,0 +1,60 @@
+domain moorings (instrument < mooring < array) · target array FS-2025 · 2 moorings · 4 instruments
+output folder <out> (--out) · replaces only its own files · deletes nothing
+1 'Prepare run'  run
+  run
+      clean_output_dir(if_exists=keep)
+2 'Check raw files'  for-each instrument · input dataset
+  FS-2025/M1/SBE37-001
+      check_files(attr=raw)
+  FS-2025/M1/RBR-201
+      check_files(attr=raw)
+  FS-2025/M2/SBE37-002
+      check_files(attr=raw)
+  FS-2025/M2/ADCP-301
+      check_files(attr=raw)
+3 'Convert instrument data'  for-each instrument · input dataset
+  FS-2025/M1/SBE37-001
+      read_raw(path=<examples>/moorings/data/M1/SBE37-001.csv, format=csv) ← <examples>/moorings/data/M1/SBE37-001.csv
+      qc_gross_range(variables={temperature: {suspect: [-1.7, 16.0], fail: [-2.2, 24.0]}…)
+      set_attrs(global_attrs={summary: Synthetic record of seabird SBE37-001 at 100 m …, file=<examples>/moorings/standard_names.yaml) ← <examples>/moorings/standard_names.yaml
+      export_nc(path=<out>/M1/netcdf/instrument/seabird-SBE37-001.nc, level=L2) → <out>/M1/netcdf/instrument/seabird-SBE37-001.nc
+      grid_time(freq=10min)
+  FS-2025/M1/RBR-201
+      read_raw(path=<examples>/moorings/data/M1/RBR-201.csv, format=csv) ← <examples>/moorings/data/M1/RBR-201.csv
+      set_attrs(global_attrs={summary: Synthetic record of rbr RBR-201 at 200 m on moo…, file=<examples>/moorings/standard_names.yaml) ← <examples>/moorings/standard_names.yaml
+      export_nc(path=<out>/M1/netcdf/instrument/rbr-RBR-201.nc, level=L2) → <out>/M1/netcdf/instrument/rbr-RBR-201.nc
+      grid_time(freq=10min)
+  FS-2025/M2/SBE37-002
+      read_raw(path=<examples>/moorings/data/M2/SBE37-002.csv, format=csv) ← <examples>/moorings/data/M2/SBE37-002.csv
+      qc_gross_range(variables={temperature: {suspect: [-0.5, 7.0], fail: [-1.2, 11.0]},…)
+      set_attrs(global_attrs={summary: Synthetic record of seabird SBE37-002 at 150 m …, file=<examples>/moorings/standard_names.yaml) ← <examples>/moorings/standard_names.yaml
+      export_nc(path=<out>/M2/netcdf/instrument/seabird-SBE37-002.nc, level=L2) → <out>/M2/netcdf/instrument/seabird-SBE37-002.nc
+      grid_time(freq=30min)
+  FS-2025/M2/ADCP-301
+      read_raw(path=<examples>/moorings/data/M2/ADCP-301.csv, format=csv) ← <examples>/moorings/data/M2/ADCP-301.csv
+      set_attrs(global_attrs={summary: Synthetic record of adcp ADCP-301 at 300 m on m…, file=<examples>/moorings/standard_names.yaml) ← <examples>/moorings/standard_names.yaml
+      export_nc(path=<out>/M2/netcdf/instrument/adcp-ADCP-301.nc, level=L2) → <out>/M2/netcdf/instrument/adcp-ADCP-301.nc
+      grid_time(freq=30min)
+4 'Aggregate instrument data'  for-each mooring · input list
+  FS-2025/M1
+      aggregate_ds(dim=instrument, labels=[depth]) once on the list
+      set_attrs(global_attrs={title: Mooring M1: instruments on a common time grid (sy…)
+      export_nc(path=<out>/M1/netcdf/M1_aggregate.nc, level=L3) → <out>/M1/netcdf/M1_aggregate.nc
+  FS-2025/M2
+      aggregate_ds(dim=instrument, labels=[depth]) once on the list
+      set_attrs(global_attrs={title: Mooring M2: instruments on a common time grid (sy…)
+      export_nc(path=<out>/M2/netcdf/M2_aggregate.nc, level=L3) → <out>/M2/netcdf/M2_aggregate.nc
+5 'Aggregate array'  for-each array · input list
+  FS-2025
+      aggregate_ds(dim=instrument) once on the list
+      set_attrs(global_attrs={title: Array FS-2025: all instruments of its moorings (s…)
+      export_nc(path=<out>/FS-2025_aggregate.nc, level=L4) → <out>/FS-2025_aggregate.nc
+writes (step · entity · template → path or known prefix · values from · grant):
+  export_nc (pipeline[2].apply[2]) · FS-2025/M1/SBE37-001 · {output_dir}/{mooring.id}/netcdf/instrument/{instrument.type}-{instrument.serial}.nc → <out>/M1/netcdf/instrument/seabird-SBE37-001.nc · from step · --out
+  export_nc (pipeline[2].apply[2]) · FS-2025/M1/RBR-201 · {output_dir}/{mooring.id}/netcdf/instrument/{instrument.type}-{instrument.serial}.nc → <out>/M1/netcdf/instrument/rbr-RBR-201.nc · from step · --out
+  export_nc (pipeline[2].apply[2]) · FS-2025/M2/SBE37-002 · {output_dir}/{mooring.id}/netcdf/instrument/{instrument.type}-{instrument.serial}.nc → <out>/M2/netcdf/instrument/seabird-SBE37-002.nc · from step · --out
+  export_nc (pipeline[2].apply[2]) · FS-2025/M2/ADCP-301 · {output_dir}/{mooring.id}/netcdf/instrument/{instrument.type}-{instrument.serial}.nc → <out>/M2/netcdf/instrument/adcp-ADCP-301.nc · from step · --out
+  export_nc (pipeline[3].apply[2]) · FS-2025/M1 · {output_dir}/{mooring.id}/netcdf/{mooring.id}_aggregate.nc → <out>/M1/netcdf/M1_aggregate.nc · from step · --out
+  export_nc (pipeline[3].apply[2]) · FS-2025/M2 · {output_dir}/{mooring.id}/netcdf/{mooring.id}_aggregate.nc → <out>/M2/netcdf/M2_aggregate.nc · from step · --out
+  export_nc (pipeline[4].apply[2]) · FS-2025 · {output_dir}/{array.id}_aggregate.nc → <out>/FS-2025_aggregate.nc · from step · --out
+7 files to write · 0 read back · 0 deferred · 0 errors · 0 warnings

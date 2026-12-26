@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../../schemas/stations/station.schema.json
+# Platform file of the stations domain (a station), with one synthetic cast.
+id: S02
+latitude: 54.20
+longitude: 7.60
+samples:
+  - id: S02-1
+    type: ctd_cast
+    raw: ../data/S02-1.csv
+    raw_format: csv

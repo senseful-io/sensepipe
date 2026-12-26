@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/moorings/array.schema.json
+# Collection file of the moorings domain (an array). It lists platform files under
+# `mooring_files:`; paths are relative to this file. The array and its data are synthetic:
+# made up for the examples, not a measurement (data/, written by tools/make_example_data.py).
+id: FS-2025
+description: "Synthetic mooring array in the Fram Strait, made up for the examples"
+mooring_files:
+  - M1/mooring.yaml
+  - M2/mooring.yaml

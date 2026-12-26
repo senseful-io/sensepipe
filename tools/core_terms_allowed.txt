@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lines in the package that may contain a term check_core_terms.py looks for.
+# Format: <path relative to src/sensepipe>: <exact line text, stripped>
+#
+# The titles of the public specifications that the QARTOD tests follow.
+processors/qc_gross_range.py: *Manual for Real-Time Quality Control of In-situ Temperature and Salinity Data*.
+processors/qc_gross_range.py: *Manual for the Use of Real-Time Oceanographic Data Quality Control Flags*.
+processors/qc_spike.py: *Manual for Real-Time Quality Control of In-situ Temperature and Salinity Data*.
+processors/qc_spike.py: *Manual for the Use of Real-Time Oceanographic Data Quality Control Flags*.

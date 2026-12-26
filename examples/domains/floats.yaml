@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "floats": profiling floats in a programme.
+name: floats
+description: Profiling floats in a programme
+scopes:
+  - name: sensor
+    plural: sensors              # a float file lists its sensors under `sensors:`
+  - name: float
+    aggregate: float record      # a program file lists float files under `float_files:`
+  - name: program

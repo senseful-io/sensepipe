@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# check_stations: `sensepipe run stations/cruise.yaml stations/pipeline.yaml`. Three casts
+# (L2), two station series (L3) and the cruise file (L4). Each cast has one temperature spike of
+# 2 degC (scan 40, 70 and 90): the spike is flagged 4 and its neighbours 3, so three scans of
+# each cast are left out of the temperature bins and none of the salinity bins.
+domain: stations
+files:
+  S01/S01-1.nc:
+    level: L2
+    stage: "01 -- Casts to CF-netCDF"
+    sizes: {time: 120}
+    coordinates: [time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [flag, pressure_qc, pressure_qc_gross_range, temperature_qc, temperature_qc_gross_range,
+            temperature_qc_spike]
+    links: {temperature: temperature_qc temperature_qc_gross_range temperature_qc_spike}
+    values:
+      - [temperature_qc_spike, {time: "2026-05-12T08:00:40"}, 4]
+      - [temperature_qc_spike, {time: "2026-05-12T08:00:39"}, 3]
+      - [temperature_qc_spike, {time: "2026-05-12T08:00:41"}, 3]
+      - [temperature_qc_spike, {time: "2026-05-12T08:00:00"}, 2]
+    counts:
+      - [temperature_qc, {}, {1: 117, 3: 2, 4: 1}]
+      - [flag, {}, {0.0: 114, 1.0: 6}]
+    attributes:
+      time_coverage_start: "2026-05-12T08:00:00Z"
+      time_coverage_end: "2026-05-12T08:01:59Z"
+      title: "Cast S01-1 at station S01 (synthetic)"
+    variable_attributes:
+      flag: {flag_meanings: not_marked slow_descent}
+      pressure: {standard_name: sea_water_pressure}
+  S01/S01-2.nc:
+    level: L2
+    stage: "01 -- Casts to CF-netCDF"
+    sizes: {time: 100}
+    coordinates: [time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [flag, pressure_qc, pressure_qc_gross_range, temperature_qc, temperature_qc_gross_range,
+            temperature_qc_spike]
+    values:
+      - [temperature_qc_spike, {time: "2026-05-12T09:01:10"}, 4]
+  S02/S02-1.nc:
+    level: L2
+    stage: "01 -- Casts to CF-netCDF"
+    sizes: {time: 140}
+    coordinates: [time]
+    measurements: [conductivity, pressure, salinity, temperature]
+    flags: [flag, pressure_qc, pressure_qc_gross_range, temperature_qc, temperature_qc_gross_range,
+            temperature_qc_spike]
+    values:
+      - [temperature_qc_spike, {time: "2026-05-12T11:31:30"}, 4]
+  S01/S01_series.nc:
+    level: L3
+    stage: "02 -- Station series"
+    sizes: {sample: 2, pressure: 21, bnds: 2}
+    coordinates: [pressure, sample, time]
+    measurements: [conductivity, salinity, temperature]
+    flags: [temperature_qc]
+    counts_of: [conductivity_count, salinity_count, temperature_count]
+    bounds: [pressure_bnds, time_bnds]
+    values:
+      - [sample, {}, [S01-1, S01-2]]
+      - [pressure, {}, [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5,
+                         16.5, 17.5, 18.5, 19.5, 20.5]]
+      - [pressure_bnds, {pressure: 0.5}, [0.0, 1.0]]
+      - [time, {}, ["2026-05-12T08:00:59.5", "2026-05-12T09:00:49.5"]]
+      - [time_bnds, {sample: S01-1}, ["2026-05-12T08:00:00", "2026-05-12T08:01:59"]]
+      # S01-2 ends above 18 dbar: its deepest bins hold nothing
+      - [temperature, {sample: S01-2, pressure: 20.5}, null]
+      - [temperature_qc, {sample: S01-2, pressure: 20.5}, 9]
+      - [temperature_count, {sample: S01-2, pressure: 20.5}, 0]
+    sums:
+      - [temperature_count, {sample: S01-1}, 117]
+      - [salinity_count, {sample: S01-1}, 120]
+      - [temperature_count, {sample: S01-2}, 97]
+    variable_attributes:
+      temperature: {cell_methods: "pressure: mean", ancillary_variables: temperature_qc}
+      pressure: {bounds: pressure_bnds, units: dbar, standard_name: sea_water_pressure}
+      temperature_count: {standard_name: number_of_observations}
+    attributes:
+      sensepipe_members: "S01-1, S01-2"
+      featureType: profile
+      time_coverage_start: "2026-05-12T08:00:00Z"
+      time_coverage_end: "2026-05-12T09:01:39Z"
+      title: "Station S01: casts binned to 1 dbar (synthetic)"
+    absent_attributes: [time_coverage_resolution]
+  S02/S02_series.nc:
+    level: L3
+    stage: "02 -- Station series"
+    sizes: {sample: 1, pressure: 25, bnds: 2}
+    coordinates: [pressure, sample, time]
+    measurements: [conductivity, salinity, temperature]
+    flags: [temperature_qc]
+    counts_of: [conductivity_count, salinity_count, temperature_count]
+    bounds: [pressure_bnds, time_bnds]
+    sums:
+      - [temperature_count, {sample: S02-1}, 137]
+  NS-2026_stations.nc:
+    level: L4
+    stage: "03 -- Cruise"
+    sizes: {sample: 3, pressure: 25, bnds: 2}
+    coordinates: [latitude, longitude, pressure, sample, station, time]
+    measurements: [conductivity, salinity, temperature]
+    flags: [temperature_qc]
+    counts_of: [conductivity_count, salinity_count, temperature_count]
+    bounds: [pressure_bnds, time_bnds]
+    values:
+      - [sample, {}, [S01-1, S01-2, S02-1]]
+      - [station, {}, [S01, S01, S02]]
+      - [latitude, {}, [54.1, 54.1, 54.2]]
+      - [longitude, {}, [7.8, 7.8, 7.6]]
+      - [temperature_count, {sample: S01-1, pressure: 24.5}, 0]
+    sums:
+      - [temperature_count, {sample: S01-1}, 117]
+      - [temperature_count, {sample: S02-1}, 137]
+    attributes:
+      sensepipe_members: "S01, S02"
+      time_coverage_start: "2026-05-12T08:00:00Z"
+      time_coverage_end: "2026-05-12T11:32:19Z"
+      # from the stations' latitude and longitude, which aggregate_ds adds as labels
+      geospatial_lat_min: 54.1
+      geospatial_lat_max: 54.2
+      geospatial_lon_min: 7.6
+      geospatial_lon_max: 7.8
+      title: "Cruise NS-2026: all station profiles (synthetic)"

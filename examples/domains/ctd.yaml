@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "ctd": profiles on research cruises. Here a cruise is the platform, so its file
+# lists its casts; in the stations domain a cruise is the collection.
+name: ctd
+description: CTD casts on research cruises
+scopes:                          # bottom → top
+  - name: cast
+    plural: casts                # a cruise file lists its casts under `casts:`
+  - name: cruise
+    aggregate: cruise profiles   # the cruise's own dataset: its casts' profiles
+  - name: program                # a program file lists cruise files under `cruise_files:`

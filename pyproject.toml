@@ -1,0 +1,112 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sensepipe"
+version = "0.0.1"
+description = "Python library for building reproducible sensor data pipelines that can produce Level-1 to Level-4 data products in xarray and netCDF."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "AUTHORS"]
+authors = [{ name = "The SensePipe Authors" }]
+maintainers = [{ name = "Yoveno GmbH" }]
+keywords = ["sensors", "data", "workflow", "pipeline", "processing", "netcdf", "cf", "acdd", "xarray"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+]
+# Floors are the versions the "lowest" session installs and tests. The range of
+# senselib starts at the tested 0.0.1 and is widened only after tests.
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "xarray>=2024.10",
+  "netCDF4>=1.7.2",
+  "senselib>=0.0.1,<0.0.2",
+  "pydantic>=2",
+  "PyYAML>=6.0.1",
+]
+
+[project.scripts]
+sensepipe = "sensepipe.cli:main"
+
+[project.urls]
+Source = "https://github.com/senseful-io/sensepipe"
+Issues = "https://github.com/senseful-io/sensepipe/issues"
+Changelog = "https://github.com/senseful-io/sensepipe/releases"
+
+[dependency-groups]
+# ioos_qc cross-checks the QARTOD built-ins. It needs h5py, which has no wheel for
+# Python 3.15 yet; there the cross-check is skipped.
+test = ["pytest>=8", "jsonschema>=4.18", "ioos_qc>=3.1; python_version < '3.15'"]
+# cffconvert needs jsonschema 3, so the lint session installs this group without the test group.
+lint = ["import-linter>=2.1", "cffconvert>=2.0", "pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sensepipe = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+markers = [
+  "slow: takes longer than a few seconds",
+]
+
+[tool.importlinter]
+root_package = "sensepipe"
+
+# Layers from top to bottom: a module may import only from the layers below it.
+# registry and model are independent of each other. The built-in processors in
+# sensepipe.processors are no layer: they reach the core only through its public
+# processor API, as a plugin would.
+[[tool.importlinter.contracts]]
+name = "Layers"
+type = "layers"
+containers = ["sensepipe"]
+layers = [
+  "cli",
+  "api",
+  "execution",
+  "planning",
+  "registry | model",
+  "contracts",
+  "errors",
+  "constants | _version",
+]
+
+# The built-ins import the package root (its public processor API), contracts,
+# errors and processors.common, and nothing else of the core. The root reaches the
+# core lazily, so only the built-ins' own imports count.
+[[tool.importlinter.contracts]]
+name = "Built-ins use the public processor API"
+type = "forbidden"
+source_modules = ["sensepipe.processors"]
+forbidden_modules = [
+  "sensepipe.cli",
+  "sensepipe.api",
+  "sensepipe.execution",
+  "sensepipe.planning",
+  "sensepipe.registry",
+  "sensepipe.model",
+]
+allow_indirect_imports = true

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "stations": stations occupied on a cruise, each with its samples (casts, bottles).
+name: stations
+description: Hydrographic stations occupied on a cruise (bottle samples, profiles)
+scopes:
+  - name: sample
+    plural: samples              # a station file lists its samples under `samples:`
+  - name: station
+    aggregate: station series    # a cruise file lists station files under `station_files:`
+  - name: cruise

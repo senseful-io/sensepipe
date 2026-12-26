@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Domain file (SensePipe 0.0.1)",
+  "description": "Names the three scopes of a domain, bottom to top, and the keys of the definition files that follow from the names. Written by `sensepipe schema domain`.",
+  "type": "object",
+  "required": [
+    "name",
+    "scopes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "#/$defs/name"
+    },
+    "description": {
+      "type": "string"
+    },
+    "scopes": {
+      "description": "Bottom to top (element, platform, collection). v0.0.1: exactly three.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/scope"
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "file_key": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "not": {
+            "enum": [
+              "dir",
+              "key",
+              "params"
+            ]
+          }
+        }
+      ],
+      "description": "A key of a definition file; not params, dir or key. That the keys of one file differ is checked by `sensepipe validate`."
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "not": {
+                "enum": [
+                  "dataset",
+                  "defaults",
+                  "dir",
+                  "key",
+                  "params",
+                  "run"
+                ]
+              }
+            }
+          ],
+          "description": "Used in for-each, placeholders and conditions; unique in the domain."
+        },
+        "plural": {
+          "$ref": "#/$defs/file_key",
+          "description": "Elements: the key under which a platform file lists them (default: name + 's')."
+        },
+        "id_key": {
+          "$ref": "#/$defs/file_key",
+          "description": "The attribute that identifies an entity (default: id)."
+        },
+        "files_key": {
+          "$ref": "#/$defs/file_key",
+          "description": "Platforms: the key under which a collection file lists their files (default: name + '_files')."
+        },
+        "aggregate": {
+          "type": "string",
+          "description": "Platforms: a label for their own dataset."
+        }
+      }
+    }
+  }
+}

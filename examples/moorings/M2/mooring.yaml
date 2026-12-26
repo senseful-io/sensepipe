@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../../schemas/moorings/mooring.schema.json
+# Platform file of the moorings domain, with two `params:` blocks: settings for steps,
+# keyed by processor id. A mooring's block applies to all its instruments; an instrument's
+# block overrides it for that instrument. The raw files are synthetic.
+id: M2
+name: "Mooring 2"
+location: "Fram Strait"
+params:
+  grid_time: { freq: "30min" }          # this mooring is gridded coarser than the pipeline default
+instruments:
+  - serial: SBE37-002
+    type: seabird
+    depth: 150
+    raw: ../data/M2/SBE37-002.csv
+    raw_format: csv
+    params:
+      qc_gross_range:
+        variables:
+          temperature: { suspect: [-0.5, 7.0], fail: [-1.2, 11.0] }   # deep, narrow range
+  - serial: ADCP-301
+    type: adcp
+    depth: 300
+    raw: ../data/M2/ADCP-301.csv
+    raw_format: csv

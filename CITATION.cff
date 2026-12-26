@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+cff-version: 1.2.0
+message: "If you use SensePipe, please cite it using this metadata."
+title: "SensePipe"
+abstract: "SensePipe is a Python library for building reproducible sensor data pipelines in the Earth system sciences. With processors for each step, built in or added as a plugin, a pipeline can produce Level-1 to Level-4 data products. They are held in memory as xarray Dataset objects and can be written as netCDF files, which can carry CF and ACDD metadata. Each run records its inputs, parameters and outputs in a processing protocol, and each step adds a line to the history of the data. SensePipe is an independent development of the Senseful I/O open-source initiative."
+type: software
+version: "0.0.1"
+license: Apache-2.0
+authors:
+  - family-names: "Sorge"
+    given-names: "Yves"
+    orcid: "https://orcid.org/0009-0007-0043-9207"
+repository-code: "https://github.com/senseful-io/sensepipe"
+keywords:
+  - sensors
+  - data
+  - workflow
+  - pipeline
+  - processing
+  - netcdf
+  - cf
+  - acdd
+  - xarray

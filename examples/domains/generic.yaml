@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "generic", as it ships with the sensepipe core; a pipeline that names no domain
+# uses it. A domain names the scopes and the YAML keys that follow from them; `scopes` is
+# ordered bottom → top. Version 0.0.1 takes exactly three; their positions are also
+# addressable by the generic names element (bottom), platform (middle) and collection (top).
+# Keys: `plural`: the key under which a platform file lists its elements (default
+# <name>s); `id_key`: the attribute that identifies an entity (default id); `files_key`:
+# the key under which a collection file lists its platforms' files (default <name>_files);
+# `aggregate`: a label for the platform's own dataset.
+name: generic
+description: Neutral names, used when a pipeline declares no domain
+scopes:
+  - name: element
+    plural: elements             # a platform file lists its elements under `elements:`
+  - name: platform
+    aggregate: aggregate         # a collection file lists platform files under `platform_files:`
+  - name: collection

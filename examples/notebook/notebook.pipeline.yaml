@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/pipeline.schema.json
+# The pipeline of the notebook example (notebook_example.py): the one example that uses a
+# processor that is not built in. `my.offset` is defined in the notebook; it adds 0.5 to the
+# temperature of every instrument, so the files show whether the step ran.
+#
+#   in the notebook:  sp.run("../moorings/M1/mooring.yaml", "notebook.pipeline.yaml", output_dir="out")
+#   from the CLI:     sensepipe run ../moorings/M1/mooring.yaml notebook.pipeline.yaml \
+#                         --plugin my_steps.py --out out     # my_steps.py: the notebook's function
+domain: ../domains/moorings.yaml
+
+defaults:
+  output_dir: "./output"
+
+pipeline:
+
+  - stage: "Offset"
+    for-each: instrument
+    apply:
+      - id: read_raw
+      - id: my.offset
+        params: { variable: temperature, value: 0.5 }
+      - id: set_attrs
+        params:
+          global_attrs:
+            summary: >-
+              Synthetic record of {instrument.serial} on mooring {mooring.id}: native samples
+              as read, with 0.5 added to temperature by the notebook's own step. Synthetic
+              data generated for the SensePipe examples; not a measurement.
+      - id: export_nc
+        params:
+          path: "{output_dir}/{mooring.id}/{instrument.serial}_offset.nc"
+          level: L2

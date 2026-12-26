@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/pipeline.schema.json
+# A mooring pipeline with built-in processors only: each instrument read, checked on its
+# native samples, exported, then gridded; the instruments combined into the mooring
+# aggregate; the moorings combined per array. The domain file names the scopes:
+# instrument < mooring < array.
+#
+#   sensepipe run M2/mooring.yaml pipeline.yaml --out ./output/m2    # one mooring (Aggregate array skipped)
+#   sensepipe run array.yaml pipeline.yaml --out ./output/array      # the whole array
+
+domain: ../domains/moorings.yaml
+
+# Defaults: placeholder values ({output_dir}, ...); --out and --set override them.
+defaults:
+  output_dir: "./output"
+
+# Fragments: reusable building blocks.
+fragments:
+  instr_seabird:                           # QC of the CTDs; thresholds made up for the synthetic data
+    - id: qc_gross_range
+      params:
+        variables:
+          temperature: { suspect: [-1.7, 16.0], fail: [-2.2, 24.0] }
+          salinity:    { suspect: [31.0, 36.5], fail: [28.0, 38.0] }
+    - id: set_attrs
+      params:
+        global_attrs:
+          summary: >-
+            Synthetic record of {instrument.type} {instrument.serial} at {instrument.depth} m on
+            mooring {mooring.id}: native samples as read, with QARTOD gross range flags for
+            temperature and salinity. Synthetic data generated for the SensePipe examples; not a
+            measurement.
+        file: standard_names.yaml          # a metadata profile: the CF standard names of the variables
+
+  instr_adcp:
+    - id: set_attrs
+      params:
+        global_attrs:
+          summary: >-
+            Synthetic record of {instrument.type} {instrument.serial} at {instrument.depth} m on
+            mooring {mooring.id}: native samples as read, not quality-controlled. Synthetic data
+            generated for the SensePipe examples; not a measurement.
+        file: standard_names.yaml
+
+  instr_other:                             # a temperature logger
+    - id: set_attrs
+      params:
+        global_attrs:
+          summary: >-
+            Synthetic record of {instrument.type} {instrument.serial} at {instrument.depth} m on
+            mooring {mooring.id}: native samples as read, not quality-controlled. Synthetic data
+            generated for the SensePipe examples; not a measurement.
+        file: standard_names.yaml
+
+pipeline:
+
+  - stage: "Prepare run"
+    for-each: run
+    apply:
+      - id: clean_output_dir
+        params: { if_exists: keep }        # keep | fail | clean (clean needs --allow-delete)
+
+  - stage: "Check raw files"
+    for-each: instrument
+    apply:
+      - id: check_files
+        params: { attr: raw }              # each instrument's `raw` file must exist
+
+  - stage: "Convert instrument data"
+    for-each: instrument
+    apply:
+      - id: read_raw                       # SenseLib; uses the instrument's raw / raw_format
+      - select:
+          - if: { type: seabird }
+            then: instr_seabird            # QC on the native samples
+          - if: { type: adcp }
+            then: instr_adcp
+          - else: instr_other
+      - id: export_nc                      # L2: native sampling, with the QC flags
+        params:
+          path: "{output_dir}/{mooring.id}/netcdf/instrument/{instrument.type}-{instrument.serial}.nc"
+          level: L2
+      - id: grid_time                      # then the sampling changes, for the aggregate
+        params: { freq: "10min" }          # M2's params: block sets 30min for its instruments
+
+  - stage: "Aggregate instrument data"
+    for-each: mooring
+    input: list                            # the instruments' datasets, one slot per serial
+    apply:
+      - id: aggregate_ds                   # → the mooring aggregate, one row per serial
+        params: { dim: instrument, labels: [depth] }
+      - id: set_attrs
+        params:
+          global_attrs:
+            title: "Mooring {mooring.id}: instruments on a common time grid (synthetic)"
+            keywords: "synthetic, mooring, sea water temperature, sea water salinity, sea water velocity"
+            summary: >-
+              Mooring {mooring.id} of a synthetic array: its instruments' records on one
+              regular time grid, one row per instrument with its depth. Linear interpolation
+              between adjacent samples; samples flagged 3 or 4 left out, never bridged.
+              Synthetic data generated for the SensePipe examples; not a measurement.
+      - id: export_nc
+        params:
+          path: "{output_dir}/{mooring.id}/netcdf/{mooring.id}_aggregate.nc"
+          level: L3
+
+  - stage: "Aggregate array"
+    for-each: array                        # skipped when the target is a single mooring
+    input: list                            # the moorings' aggregates, one slot per mooring
+    apply:
+      - id: aggregate_ds                   # instruments end to end, each with its mooring id
+        params: { dim: instrument }
+      - id: set_attrs
+        params:
+          global_attrs:
+            title: "Array {array.id}: all instruments of its moorings (synthetic)"
+            keywords: "synthetic, mooring array, sea water temperature, sea water salinity, sea water velocity"
+            summary: >-
+              Array {array.id}: the instruments of all its moorings end to end along
+              instrument, each with its mooring and depth, on the union of the moorings' time
+              grids; where a mooring has no grid point, its rows are missing. Synthetic data
+              generated for the SensePipe examples; not a measurement.
+      - id: export_nc
+        params:
+          path: "{output_dir}/{array.id}_aggregate.nc"
+          level: L4
+
+# Error handling.
+policy:
+  on_error: fail                           # fail | continue (--keep-going)

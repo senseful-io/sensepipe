@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pipeline file (SensePipe 0.0.1)",
+  "description": "How data is processed: stages of steps. Written by `sensepipe schema pipeline`.",
+  "type": "object",
+  "required": [
+    "pipeline"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "description": "A registered domain's name, a domain file (path relative to this file), or a domain written inline.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "type": "string",
+          "pattern": "\\.(ya?ml|json)$"
+        },
+        {
+          "$ref": "domain.schema.json"
+        }
+      ]
+    },
+    "plugins": {
+      "description": "Installed plugins this pipeline needs, by the module their sensepipe.plugins entry point names. No files: plugin files come only from the caller (--plugin).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+      }
+    },
+    "defaults": {
+      "description": "Values for placeholders such as {output_dir}; --out and --set override them. Not allow_write or allow_delete: permissions come only from the caller.",
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/key"
+          },
+          {
+            "not": {
+              "enum": [
+                "allow_delete",
+                "allow_write"
+              ]
+            }
+          }
+        ]
+      },
+      "properties": {
+        "output_dir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Resolved against the pipeline file; outside its folder only with --allow-write DIR."
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "fragments": {
+      "description": "Named lists of steps.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/steps"
+      }
+    },
+    "pipeline": {
+      "description": "The stages, run in file order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on_error": {
+          "enum": [
+            "fail",
+            "continue"
+          ],
+          "default": "fail"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "processor_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "stage",
+        "apply"
+      ],
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "for-each",
+          "scope"
+        ]
+      },
+      "properties": {
+        "stage": {
+          "description": "Title, shown in logs, history and `sensepipe plan`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "for-each": {
+          "description": "`run` (once, the default) or a scope name, domain or generic.",
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "description": "Synonym of for-each.",
+          "type": "string",
+          "minLength": 1
+        },
+        "having": {
+          "$ref": "#/$defs/condition"
+        },
+        "input": {
+          "description": "dataset: the entity's own; list: its children's; auto: a list if a step of the stage takes one, else the entity's own.",
+          "enum": [
+            "auto",
+            "dataset",
+            "list"
+          ],
+          "default": "auto"
+        },
+        "apply": {
+          "$ref": "#/$defs/steps"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "step": {
+      "description": "A step starts with its kind: id (a processor), select or use.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/processor_id"
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "select"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "select": {
+              "description": "Rules if/then, at most one else (the last rule; its place is checked by `sensepipe validate`).",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/rule"
+              },
+              "contains": {
+                "type": "object",
+                "required": [
+                  "else"
+                ]
+              },
+              "minContains": 0,
+              "maxContains": 1,
+              "$comment": "at most one else"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "use"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "use": {
+              "$ref": "#/$defs/key"
+            }
+          }
+        }
+      ]
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "if"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "if": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "$ref": "#/$defs/target"
+            },
+            "use": {
+              "$ref": "#/$defs/target"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "then"
+              ]
+            },
+            {
+              "required": [
+                "use"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "else"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "else": {
+              "$ref": "#/$defs/target"
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "description": "A fragment's name, or steps inline.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/key"
+        },
+        {
+          "$ref": "#/$defs/steps"
+        }
+      ]
+    },
+    "condition": {
+      "description": "All keys must match: a value (equal), a list (any of), exists or missing. Bare keys: the current entity; dotted keys: an ancestor.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "gliders": gliders on campaigns.
+name: gliders
+description: Gliders on campaigns
+scopes:
+  - name: instrument
+    plural: instruments          # a glider file lists its instruments under `instruments:`
+  - name: glider
+    aggregate: section           # a campaign file lists glider files under `glider_files:`
+  - name: campaign

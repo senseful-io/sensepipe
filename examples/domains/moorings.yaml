@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../schemas/domain.schema.json
+#
+# Domain "moorings": moored instruments and their long time series.
+name: moorings
+description: Moored instruments and long time series
+scopes:                          # bottom → top
+  - name: instrument
+    plural: instruments          # a mooring file lists its instruments under `instruments:`
+    id_key: serial               # an instrument is identified by its `serial`
+  - name: mooring
+    aggregate: mooring aggregate # an array file lists mooring files under `mooring_files:`
+  - name: array

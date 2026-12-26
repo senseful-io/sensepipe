@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# An issue form for a product that is scientifically wrong: a flag, a value, a unit or an
+# attribute that a method should not give. It asks for the method's reference and a small
+# input that shows the difference, and reminds the reporter to leave sensitive values out.
+name: Scientific discrepancy
+description: A product holds a flag, a value or an attribute that its method should not give.
+labels: ["scientific discrepancy"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Leave out what may not be shared: protocols and products can hold the names of
+        folders and users, parameter values and the data of projects. A small synthetic input
+        that shows the difference is best.
+  - type: input
+    id: processor
+    attributes:
+      label: Processor
+      description: The built-in processor, or the step of a plugin, that gives the result.
+      placeholder: qc_spike
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `sensepipe --version` and the Python version from the protocol's `versions`; for data that `read_raw` read, also SenseLib's `processor_version` from the product.
+      placeholder: "sensepipe 0.0.1, Python 3.12.3, SenseLib 0.0.1"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and reference
+      description: The expected result, and where the method defines it, such as a section of a QARTOD manual or of the CF conventions.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: The values, flags or attributes of the product, with the variable and the coordinates where they differ.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The step's parameters from the pipeline file, and a small input that shows the difference, for example a few rows of CSV or the Python lines that build the dataset.
+      render: yaml
+    validations:
+      required: true
+  - type: checkboxes
+    id: shared
+    attributes:
+      label: Sharing
+      options:
+        - label: I have left out paths, user names, parameter values and data that I may not share.
+          required: true

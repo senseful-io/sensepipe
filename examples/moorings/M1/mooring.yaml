@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The SensePipe Authors
+# SPDX-License-Identifier: Apache-2.0
+#
+# yaml-language-server: $schema=../../../schemas/moorings/mooring.schema.json
+# Platform file of the moorings domain (a mooring). Its elements (instruments) are listed
+# under `instruments:` and identified by `serial` (both from the moorings domain). Raw paths
+# are relative to this file; the files are synthetic CSV files (../data/).
+id: M1
+name: "Mooring 1"
+location: "Fram Strait"
+instruments:
+  - serial: SBE37-001
+    type: seabird
+    depth: 100
+    raw: ../data/M1/SBE37-001.csv
+    raw_format: csv
+  - serial: RBR-201
+    type: rbr
+    depth: 200
+    raw: ../data/M1/RBR-201.csv
+    raw_format: csv
