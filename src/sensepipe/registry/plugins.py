@@ -89,12 +89,15 @@ def available() -> list[PluginStatus]:
 def installed() -> list[PluginStatus]:
     """The installed plugins (entry points of the group ``sensepipe.plugins``), imported once.
 
-    Two packages that use one entry point name are reported before the second is skipped:
-    the first that Python finds is imported, and the registry notes which one that is.
+    They load sorted by distribution name, then by entry point name, so the order, the messages
+    and the listing do not depend on the order of the file system. Two packages that use one
+    entry point name are reported before the second is skipped: the first by distribution name
+    is imported, and the registry notes which one that is.
     """
     from importlib.metadata import entry_points
 
-    for point in entry_points(group=PLUGIN_GROUP):
+    points = sorted(entry_points(group=PLUGIN_GROUP), key=lambda p: (p.dist.name if p.dist else "", p.name))
+    for point in points:
         dist = point.dist
         status = PluginStatus(point.name, point.value.partition(":")[0], dist.name if dist else "?",
                               dist.version if dist else "?")

@@ -161,7 +161,7 @@ def test_loading_a_plugin_file_does_not_change_the_import_path(tmp_path):
     assert sys.path == before
 
 
-def test_two_installed_packages_with_one_entry_point_name_are_reported_and_the_first_found_is_used(toy, tmp_path):
+def test_two_installed_packages_with_one_entry_point_name_are_reported_and_the_first_by_name_is_used(toy, tmp_path):
     import os
     import subprocess
     import sys
