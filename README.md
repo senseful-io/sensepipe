@@ -28,7 +28,7 @@ In a [uv](https://docs.astral.sh/uv/) project (`uv init` creates one):
 uv add sensepipe
 ```
 
-In the project, the commands below run with `uv run`, for example `uv run sensepipe --help`. SensePipe needs Python 3.11 or later, and installs SenseLib, numpy, pandas, xarray, netCDF4, pydantic and PyYAML with it.
+In the project, the commands below run with `uv run`, for example `uv run sensepipe --help`. SensePipe needs Python 3.11 or later, and installs SenseLib, numpy, pandas, xarray, netCDF4, pydantic and PyYAML with it. SensePipe 0.0.1 is tested on Linux and macOS; Windows is not supported yet.
 
 ## Use
 

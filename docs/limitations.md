@@ -4,6 +4,7 @@ These limitations hold for the current version of SensePipe.
 
 ## General
 
+- Windows is not supported yet: on Windows, path checks, line endings of the example data and console output fail.
 - The quality-control and gridding methods follow public specifications, which their docstrings name, but no scientist has reviewed them yet. The tests compare them with values computed by hand, and the QARTOD tests with `ioos_qc`.
 - `read_raw` reads raw files with SenseLib 0.0.1, which reads CSV and netCDF files only. Other formats need a SenseLib reader plugin, or a processor plugin that reads them.
 - Each dataset is held in memory, and an aggregation holds all its members at once. SensePipe does not read chunked or remote data.
